@@ -55,6 +55,11 @@ volume"
 
 case "$HOSTNAME" in
     "hammurabi")
+	if [ "$(powerprofilesctl get 2>/dev/null)" = "power-saver" ]; then
+	    other_profile="performance"
+	else
+	    other_profile="power-saver"
+	fi
 	extra_choices="$extra_choices
 hammurabi: desk monitor setup
 hammurabi: one screen
@@ -63,7 +68,8 @@ hammurabi: rotate screen normal
 hammurabi: rotate screen left
 hammurabi: rotate screen right
 hammurabi: trackpad off 
-hammurabi: trackpad on"
+hammurabi: trackpad on
+hammurabi: switch power profile to $other_profile"
 	;;
     "copernicus")
 	extra_choices="$extra_choices
@@ -263,6 +269,9 @@ case "$response" in
 	;;
     "hammurabi: trackpad on")
 	xinput set-prop "Elan Touchpad" 188 1
+	;;
+    "hammurabi: switch power profile to "*)
+	powerprofilesctl set "${response##* }"
 	;;
     "copernicus: brightness")
 	choice=$(printf "10\n20\n30\n40\n50\n60\n70\n80\n90\n100" | dmenu)
