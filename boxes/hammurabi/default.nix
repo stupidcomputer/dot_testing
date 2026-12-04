@@ -22,6 +22,7 @@
     ppkgs.input-forward
     moonlight-qt
     rclone
+    svkbd # on-screen keyboard, toggled from the ⌨ on the status bar
   ];
 
   programs.steam.enable = true;
