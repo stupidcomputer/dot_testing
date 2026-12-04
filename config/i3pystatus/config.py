@@ -269,6 +269,37 @@ class HomepageMusic(IntervalModule):
             "color": "#ffffff" if self._is_running() else "#666666",
         }
 
+class OnScreenKeyboard(IntervalModule):
+    """A button that shows or hides svkbd, docked along the screen's edge (i3 keeps windows clear of it)."""
+    interval = 30  # only catches a keyboard closed some other way; a click updates at once
+    output = ""
+    on_leftclick = "toggle"
+
+    _name = "svkbd-mobile-intl"
+    _cmd = [_name, "-d"]
+
+    def _running(self):
+        return subprocess.run(["pgrep", "-x", self._name], stdout=subprocess.DEVNULL).returncode == 0
+
+    def toggle(self):
+        if self._running():
+            subprocess.run(["pkill", "-x", self._name])
+        else:
+            subprocess.Popen(
+                self._cmd,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                stdin=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+        self.run()
+
+    def run(self):
+        self.output = {
+            "full_text": "⌨",
+            "color": "#ffffff" if self._running() else "#666666",
+        }
+
 status = Status(logfile="$HOME/.cache/i3status.log")
 
 status.register("clock",
@@ -301,6 +332,8 @@ if gethostname() == "hammurabi":
         on_leftclick="st -c st_floating -e nmtui",
         format_up="{essid} {quality:02.0f}",
         format_down="",)
+
+    status.register(OnScreenKeyboard)
 
 status.register(HomepageMusic)
 
