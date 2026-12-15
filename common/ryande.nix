@@ -276,6 +276,7 @@ in {
         ical2orgpy
         texliveFull
         android-tools
+        git-annex
       ];
 
       fonts.fontconfig = {
