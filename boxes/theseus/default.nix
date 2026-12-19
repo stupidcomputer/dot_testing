@@ -5,6 +5,7 @@
     ../../common/bootstrap.nix
     ../../common/tailscale.nix
 
+    ./anki.nix
     ./calendar-sync.nix
     ./flagman.nix
     ./flasktrack.nix

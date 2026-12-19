@@ -40,6 +40,9 @@ in {
   "school-wifi-network-name.age".publicKeys = all;
   "home-wifi-network-name.age".publicKeys = all;
 
+  # anki sync server password (theseus)
+  "anki-sync-password.age".publicKeys = all;
+
   # x11vnc password (vnc.nix)
   "vnc-passwd.age".publicKeys = vnc;
 }
