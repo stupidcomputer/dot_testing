@@ -42,6 +42,8 @@ in {
 
   # anki sync server password (theseus)
   "anki-sync-password.age".publicKeys = all;
+  # anki sync key (hkey) for the desktop client, derived from the password
+  "anki-sync-key.age".publicKeys = all;
 
   # x11vnc password (vnc.nix)
   "vnc-passwd.age".publicKeys = vnc;
