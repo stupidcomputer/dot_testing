@@ -169,6 +169,12 @@ in {
           owner = cfg.username;
           group = "users";
         };
+        anki-sync-password = {
+          file = ../secrets/anki-sync-password.age;
+          mode = "600";
+          owner = cfg.username;
+          group = "users";
+        };
       };
     };
 
@@ -434,6 +440,11 @@ set status_display_program=cmus-status-update
         addons = with pkgs.ankiAddons; [
           anki-connect
         ];
+        sync = {
+          url = "https://anki.beepboop.systems";
+          username = "usr";
+          passwordFile = config.age.secrets.anki-sync-password.path;
+        };
       };
 
       programs.neovim = {
