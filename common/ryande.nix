@@ -348,6 +348,7 @@ in {
           python-mode
           use-package
           vterm
+          yasnippet
         ] ++ [
           # org support packages
           pkgs.ghostscript
