@@ -146,6 +146,31 @@
   :ensure t
   :config
   (setq anki-editor-create-decks t))
+
+;; yasnippet: snippets live in ~/org/snippets/<mode>/ (e.g. org-mode/anki-basic)
+(defvar u:snippets-dir (expand-file-name "snippets" "~/org")
+  "directory holding yasnippet snippets, one subdirectory per major mode")
+
+(defun u:yas-reload-if-dir-exists (orig &rest args)
+  "only load snippets when u:snippets-dir exists.
+yasnippet warns about a missing dir, and prompts for one if
+yas-snippet-dirs is empty, so skip loading entirely instead."
+  (if (file-directory-p u:snippets-dir)
+      (apply orig args)
+    (message "yasnippet: %s not found, no snippets loaded" u:snippets-dir)))
+
+(use-package yasnippet
+  :ensure t
+  :init
+  (setq yas-snippet-dirs (list u:snippets-dir))
+  :config
+  ;; checked on every reload, so creating the dir later and running
+  ;; M-x yas-reload-all picks it up without restarting emacs
+  (advice-add 'yas-reload-all :around #'u:yas-reload-if-dir-exists)
+  (condition-case err
+      (yas-global-mode 1)
+    (error (message "yasnippet: failed to load snippets: %s"
+                    (error-message-string err)))))
 (use-package org-journal :ensure t)
 (use-package evil-org
   :ensure t
