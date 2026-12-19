@@ -1,1 +1,7 @@
-sudo nixos-rebuild --flake . switch --impure -I nixos-config=./
+# the liborg repos live on this machine, so fetch them from disk instead of
+# over ssh (which fails here: "theseus" is localhost and we're running as root)
+sudo nixos-rebuild --flake . switch --impure -I nixos-config=./ \
+  --no-write-lock-file \
+  --override-input liborg 'git+file:///home/usr/repos/liborg.git?ref=main' \
+  --override-input liborg-lsp 'git+file:///home/usr/repos/liborg-lsp.git?ref=main' \
+  --override-input liborg-nvim 'git+file:///home/usr/repos/liborg.nvim.git?ref=main'
