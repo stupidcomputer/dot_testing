@@ -88,7 +88,7 @@
 	org-todo-keywords '((sequence "TODO(t!)" "PLANNING(p!)" "IN-PROGRESS(i@/!)"
 				      "VERIFYING(v!)" "BLOCKED(b@)"  "|" "DONE(d!)"
 				      "OBE(o@!)" "WONT-DO(w@/!)" "DUE-PASSED(a@!)" ))
-        org-tags-exclude-from-inheritance '("project" "monolith")
+        org-tags-exclude-from-inheritance '("project" "monolith" "bucket")
 
 	org-confirm-babel-evaluate nil
 	org-element-use-cache t
@@ -117,6 +117,50 @@
   (add-hook 'org-mode-hook (lambda () (display-line-numbers-mode -1)
 			     (setq truncate-lines t)
 			     (company-mode -1)))
+
+  (defun u:org-get-bucket-name ()
+    "Build a 'Parent::Child' string using only ancestors tagged with :bucket:."
+    (let (buckets)
+      (save-excursion
+        (while (org-up-heading-safe)
+          (when (member "bucket" (org-get-tags nil t))
+            (push (org-get-heading t t t t) buckets))))
+      (setq buckets (append buckets (list (org-get-heading t t t t))))
+      (string-join buckets "::")))
+  
+  (defun u:org-apply-bucket-heading ()
+    "If clocking into a :bucket: heading, format the task name as Parent::Child."
+    (when (and (org-clocking-p)
+               (member "bucket" (org-get-tags org-clock-hd-marker t)))
+      (let ((bucket-name (with-current-buffer (marker-buffer org-clock-hd-marker)
+                           (org-with-wide-buffer
+                            (goto-char org-clock-hd-marker)
+                            (u:org-get-bucket-name)))))
+        (setq org-clock-heading bucket-name)
+        (setq org-clock-current-task bucket-name)
+        (org-clock-update-mode-line))))
+  
+  (add-hook 'org-clock-in-hook #'u:org-apply-bucket-heading -10)
+  
+  (defun u:org-clock-in-timebucket ()
+    "Select a :bucket: heading (formatted as Parent::Child) and clock in."
+    (interactive)
+    (let* ((entries (org-map-entries
+                     (lambda ()
+                       (cons (u:org-get-bucket-name)
+                             (point-marker)))
+                     "+bucket"
+                     'agenda))
+           (choice (completing-read "Clock into timebucket: " entries nil t))
+           (marker (cdr (assoc choice entries))))
+      (when marker
+        (with-current-buffer (marker-buffer marker)
+          (save-excursion
+            (goto-char marker)
+            (org-clock-in))))))
+  
+  (global-set-key (kbd "C-c b") #'u:org-clock-in-timebucket)
+
   ;; see https://emacs.stackexchange.com/questions/13360/org-habit-graph-on-todo-list-agenda-view
   ;; show consistency graphs for org-habits
   (defun u:org-agenda-mark-habits ()
