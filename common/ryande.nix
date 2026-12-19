@@ -169,8 +169,8 @@ in {
           owner = cfg.username;
           group = "users";
         };
-        anki-sync-password = {
-          file = ../secrets/anki-sync-password.age;
+        anki-sync-key = {
+          file = ../secrets/anki-sync-key.age;
           mode = "600";
           owner = cfg.username;
           group = "users";
@@ -440,10 +440,11 @@ set status_display_program=cmus-status-update
         addons = with pkgs.ankiAddons; [
           anki-connect
         ];
-        sync = {
+        # keyFile wants anki's sync key (hkey), not the account password
+        profiles."User 1".sync = {
           url = "https://anki.beepboop.systems";
           username = "usr";
-          passwordFile = config.age.secrets.anki-sync-password.path;
+          keyFile = config.age.secrets.anki-sync-key.path;
         };
       };
 
