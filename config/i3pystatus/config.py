@@ -3,188 +3,110 @@ from i3pystatus.file import File
 from dataclasses import dataclass
 from socket import gethostname
 import logging
+import os
+import re
 import socket
 import subprocess
 import threading
 import time
 import urllib.parse
 import urllib.request
-from enum import Enum, auto
-from datetime import date, datetime
-from typing import Optional
-
-class ScheduleItemState(Enum):
-    BEFORE = auto()
-    ACTIVE = auto()
-    AFTER = auto()
+from datetime import datetime
 
 @dataclass
 class ScheduleItem:
     classname: str
-    timestring: str
+    beginning: datetime
+    ending: datetime
     roominfo: str = ""
-
-    def __post_init__(self):
-        day_date, day_name, timerange = self.timestring.split(' ')
-        times = timerange.split('-')
-
-        time_beginning = f"{day_date} {times[0]}"
-        time_ending = f"{day_date} {times[1]}"
-        time_format = "%Y-%m-%d %H:%M"
-
-        self.beginning = datetime.strptime(time_beginning, time_format)
-        self.ending = datetime.strptime(time_ending, time_format)
-
-    def __repr__(self):
-        return "<ScheduleItem, r->'{}' c->'{}', t_b->'{}', t_e->'{}'>".format(
-            self.roominfo,
-            self.classname,
-            self.beginning,
-            self.ending
-        )
-
-    def get_state(self, now):
-        now_unix = now.timestamp()
-        beginning_unix = self.beginning.timestamp()
-        end_unix = self.ending.timestamp()
-
-        if beginning_unix <= now_unix and now_unix <= end_unix:
-            return ScheduleItemState.ACTIVE
-        elif now_unix < beginning_unix:
-            return ScheduleItemState.BEFORE
-        elif now_unix > end_unix:
-            return ScheduleItemState.AFTER
 
 # the logfile is attached to the i3pystatus logger, which modules defined in
 # this file don't inherit from
 log = logging.getLogger("i3pystatus.config")
 log.setLevel(logging.WARNING)
 
+# an agenda.org event: "**** {room} name <2026-12-21 Mon 07:40-08:28> :tags:"
+# ({room} is optional).  emacs writes these with u:school-capture-templates
+_EVENT = re.compile(
+    r"^\*+\s+(?:\{(?P<room>[^}]*)\}\s*)?(?P<name>.*?)\s*"
+    r"<(?P<date>\d{4}-\d{2}-\d{2}) \S+ (?P<begin>\d{1,2}:\d{2})-(?P<end>\d{1,2}:\d{2})>"
+    r"\s*(?P<tags>:\S+:)?\s*$"
+)
+# the day's "School day (late start B)" event names the schedule in use
+_SCHOOL_DAY = re.compile(r"^School day(?: \((?P<schedule>[^)]*)\))?$")
+
 class ClassMonitor(IntervalModule):
+    """time left in (or until) the current class, plus the day's schedule.
+
+    the day is read from the :schoolschedule: events in agenda.org, and
+    re-read whenever the file or the date changes."""
     interval = 1
     output = ""
 
+    _agenda_file = "/home/usr/org/agenda.org"
     _schedule_tag = "schoolschedule"
-    _schedule_items: list[ScheduleItem] = []
-    _current_schedule_item: Optional[ScheduleItem] = None
-    _current_secs_left: int = 0
-    _before_class = None
-    _end_of_classes = False
-    _first_run: bool = True
-    _logged_missing: bool = False
 
-    def _parse_schedule_line(self, line):
-        # remove headline prefix
-        first_meaningful_character = line.find(" ") + 1
-        line = line[first_meaningful_character:]
+    def init(self):
+        self._items: list[ScheduleItem] = []
+        self._schedule_name = ""
+        self._loaded_for = None  # (date, mtime) the items were read for
+        self._logged_missing = False
 
-        # the line should be formatted like:
-        # {roominformation} classname <datespec> :scheduletag:
-        # so we can transform "{", "}", "<", ">", and ":"
-        # into a unique character and split on it to parse
-        characters_to_replace = ["{", "}", "<", ">"]
-        for character in characters_to_replace:
-            line = line.replace(character, "\x1f")
-        splitted = line.split("\x1f")
-
-        # clean up the splitted data
-        for index, item in enumerate(splitted):
-            if item == "":
-                del splitted[index]
-                continue
-            item = item.lstrip().rstrip()
-            splitted[index] = item
-        del splitted[-1]
-
-        if len(splitted) == 3:
-            return ScheduleItem(
-                roominfo = splitted[0],
-                classname = splitted[1],
-                timestring = splitted[2]
-            )
-        elif len(splitted) == 2:
-            return ScheduleItem(
-                classname = splitted[0],
-                timestring = splitted[1]
-            )
-
-    def _generate_schedule_specification(self):
-        with open("/home/usr/org/agenda.org", "r") as file:
-            contents = file.readlines()
-
-        relevant_lines = []
-        now = date.today().strftime("%Y-%m-%d")
-
-        for line in contents:
-            if not f":{self._schedule_tag}:" in line:
-                continue
-            elif ',' == line[0]:
-                continue
-            elif not now in line:
-                continue
-
-            line = line.rstrip()
-            relevant_lines.append(line)
-
-        schedule_items = []
-        for line in relevant_lines:
-            schedule_item = self._parse_schedule_line(line)
-            if schedule_item:
-                self._schedule_items.append(schedule_item)
-
-    def _calculate_schedule_states(self, now):
-        return [i.get_state(now) for i in self._schedule_items]
+    def _load(self, today):
+        items = []
+        schedule_name = ""
+        with open(self._agenda_file, "r") as file:
+            for line in file:
+                match = _EVENT.match(line.rstrip())
+                if not match or match["date"] != today.isoformat():
+                    continue
+                school_day = _SCHOOL_DAY.match(match["name"])
+                if school_day:
+                    schedule_name = school_day["schedule"] or ""
+                    continue
+                if f":{self._schedule_tag}:" not in (match["tags"] or ""):
+                    continue
+                parse = lambda hhmm: datetime.strptime(f"{match['date']} {hhmm}", "%Y-%m-%d %H:%M")
+                items.append(ScheduleItem(
+                    classname=match["name"],
+                    beginning=parse(match["begin"]),
+                    ending=parse(match["end"]),
+                    roominfo=match["room"] or "",
+                ))
+        self._items = sorted(items, key=lambda item: item.beginning)
+        self._schedule_name = schedule_name
 
     def run(self):
-        if self._first_run:
-            try:
-                self._generate_schedule_specification()
-            except OSError as e:
-                if not self._logged_missing:
-                    log.warning("ClassMonitor: hiding: %s", e)
-                    self._logged_missing = True
-                return
-            self._first_run = False
-
-        if self._end_of_classes:
-            self.output = {
-                "full_text": ""
-            }
+        now = datetime.now()
+        try:
+            key = (now.date(), os.stat(self._agenda_file).st_mtime)
+            if key != self._loaded_for:
+                self._load(now.date())
+                self._loaded_for = key
+            self._logged_missing = False
+        except OSError as e:
+            if not self._logged_missing:
+                log.warning("ClassMonitor: hiding: %s", e)
+                self._logged_missing = True
+            self.output = {"full_text": ""}
             return
 
-        now = datetime.now()
-        if int(self._current_secs_left) == 0:
-            next_class = None
-            states = self._calculate_schedule_states(now)
-            for index, state in enumerate(states):
-                if state is ScheduleItemState.BEFORE and index == 0:
-                    next_class = self._schedule_items[index]
-                    break
-                elif state is ScheduleItemState.ACTIVE:
-                    next_class = self._schedule_items[index]
-                    break
-                elif state is ScheduleItemState.BEFORE and states[index - 1] is ScheduleItemState.AFTER:
-                    next_class = self._schedule_items[index]
-                    break
-            if next_class is None:
-                self._end_of_classes = True
-                return
+        current = next((item for item in self._items if now < item.ending), None)
+        if current is None:
+            self.output = {"full_text": ""}
+            return
 
-            self._current_schedule_item = next_class
-            self._current_secs_left = next_class.ending.timestamp() - now.timestamp()
-
-        # render the class
-        pretty_seconds = int(self._current_secs_left % 60)
-        pretty_minutes = int(self._current_secs_left / 60)
-        current_class = self._current_schedule_item
-        arrow = "<" if current_class.beginning.timestamp() - now.timestamp() > 0 else ">"
-        class_name = current_class.classname
-        output = f"{arrow}{pretty_minutes:02}:{pretty_seconds:02}"
+        # "<" counts down to the start of the next class, ">" to the end
+        # of the one in progress
+        if now < current.beginning:
+            arrow, target = "<", current.beginning
+        else:
+            arrow, target = ">", current.ending
+        seconds = int((target - now).total_seconds())
+        countdown = f"{arrow}{seconds // 60:02}:{seconds % 60:02}"
         self.output = {
-            "full_text": output
+            "full_text": f"{self._schedule_name} {countdown}".strip()
         }
-
-        self._current_secs_left -= 1
 
 class EmacsClock(File):
     _logged_missing: bool = False
@@ -279,11 +201,11 @@ class OnScreenKeyboard(IntervalModule):
     _cmd = [_name, "-d"]
 
     def _running(self):
-        return subprocess.run(["pgrep", "-x", self._name], stdout=subprocess.DEVNULL).returncode == 0
+        return subprocess.run(["pgrep", "-f", self._name], stdout=subprocess.DEVNULL).returncode == 0
 
     def toggle(self):
         if self._running():
-            subprocess.run(["pkill", "-x", self._name])
+            subprocess.run(["pkill", "-f", self._name])
         else:
             subprocess.Popen(
                 self._cmd,
