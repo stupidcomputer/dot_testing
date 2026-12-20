@@ -363,6 +363,7 @@ in {
       };
       home.file.".emacs.d/init.el".source =  ../config/emacs/init.el;
       home.file.".emacs.d/early-init.el".source =  ../config/emacs/early-init.el;
+      home.file.".emacs.d/lisp".source = ../config/emacs/lisp;
 
       home.file.".config/user-dirs.dirs".text = ''
 XDG_DESKTOP_DIR="$HOME/temp"
