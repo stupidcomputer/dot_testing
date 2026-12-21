@@ -55,11 +55,11 @@
       },
       "locked": {
         "dir": "pkgs/firefox-addons",
-        "lastModified": 1797134568,
-        "narHash": "sha256-i7zO6hN3swZklCRCvxp8K/9gv2D9z2B6BHQpLGxfb1E=",
+        "lastModified": 1797825775,
+        "narHash": "sha256-jyWxfKEy76DB6YelLoBD+hHZllVOgApF6eOqzj9HMVQ=",
         "owner": "rycee",
         "repo": "nur-expressions",
-        "rev": "beae93fd403c8fd10112d146c628315bc29c385d",
+        "rev": "4399af791cdd56a245a302d60b1f5b01ebba9876",
         "type": "gitlab"
       },
       "original": {
@@ -153,6 +153,7 @@
     "liborg": {
       "inputs": {
         "nixpkgs": [
+          "private",
           "nixpkgs"
         ],
         "org-mode": "org-mode"
@@ -164,22 +165,22 @@
         "rev": "abfddb9cee87e4fb6723ec40ad67aa745055fcf2",
         "revCount": 15,
         "type": "git",
-        "url": "ssh://usr@theseus/home/usr/repos/liborg.git"
+        "url": "https://git.beepboop.systems/managed/liborg.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "ssh://usr@theseus/home/usr/repos/liborg.git"
+        "url": "https://git.beepboop.systems/managed/liborg.git"
       }
     },
     "liborg-lsp": {
       "inputs": {
         "liborg": [
+          "private",
           "liborg"
         ],
         "nixpkgs": [
-          "liborg-lsp",
-          "liborg",
+          "private",
           "nixpkgs"
         ]
       },
@@ -190,22 +191,22 @@
         "rev": "4d2d751d2b152b988f3c035a8e40389bc8fd9752",
         "revCount": 7,
         "type": "git",
-        "url": "ssh://usr@theseus/home/usr/repos/liborg-lsp.git"
+        "url": "https://git.beepboop.systems/managed/liborg-lsp.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "ssh://usr@theseus/home/usr/repos/liborg-lsp.git"
+        "url": "https://git.beepboop.systems/managed/liborg-lsp.git"
       }
     },
     "liborg-nvim": {
       "inputs": {
         "liborg-lsp": [
+          "private",
           "liborg-lsp"
         ],
         "nixpkgs": [
-          "liborg-nvim",
-          "liborg-lsp",
+          "private",
           "nixpkgs"
         ]
       },
@@ -216,12 +217,12 @@
         "rev": "6db7140b0add9d79ff9b144df59fc25764d500f9",
         "revCount": 8,
         "type": "git",
-        "url": "ssh://usr@theseus/home/usr/repos/liborg.nvim.git"
+        "url": "https://git.beepboop.systems/managed/liborg.nvim.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "ssh://usr@theseus/home/usr/repos/liborg.nvim.git"
+        "url": "https://git.beepboop.systems/managed/liborg.nvim.git"
       }
     },
     "llm-agents": {
@@ -234,11 +235,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1797151152,
-        "narHash": "sha256-UImoV5FV4aukterQMq4jKYE2kC90qw8UqGq39qScArc=",
+        "lastModified": 1797826125,
+        "narHash": "sha256-GtIsLZIMbFpJ9xWTuGNr74GxFsTEjGAmNC0oYej+pfM=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "74eb504725e496cc94f6b8d9092ec09bda4a009e",
+        "rev": "8c6dbec07b33a181299788167125a8533cd7634d",
         "type": "github"
       },
       "original": {
@@ -265,11 +266,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1797197863,
-        "narHash": "sha256-otf6UWDNIMY7Zga0oh62px7nQoSkKnJgGaWhvwyxY+g=",
+        "lastModified": 1797825395,
+        "narHash": "sha256-Xzswp6UzfAy9g6lDdeD/oOK+lLb2xTOCgF/OBqr+kzo=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "ea508e92ddbe1bc7fbb2d009f174c62fa3482dff",
+        "rev": "76c2e268928a78ab47a148f6838c518b222b8aa3",
         "type": "github"
       },
       "original": {
@@ -280,11 +281,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796961681,
-        "narHash": "sha256-qKfKNbrQdLlr6oLhAnLBy0DauTxLahtUDAolnDLX+2s=",
+        "lastModified": 1797616968,
+        "narHash": "sha256-pv6XUMHcBT2kuCpkmNAsArwMfWVDijc7woXOC/LqjFI=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "d80303f81960ce9fb2a936d5346dc2d84b847b6f",
+        "rev": "048a61b1bf7f1d58f3103da0f7f4b2da8e5c261c",
         "type": "github"
       },
       "original": {
@@ -312,18 +313,40 @@
         "url": "https://git.savannah.gnu.org/git/emacs/org-mode.git"
       }
     },
+    "private": {
+      "inputs": {
+        "liborg": "liborg",
+        "liborg-lsp": "liborg-lsp",
+        "liborg-nvim": "liborg-nvim",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797826283,
+        "narHash": "sha256-BmiGM0WqDKFDv+SJkuk9tXpySfD+rFhAd25xHfbWQfU=",
+        "ref": "main",
+        "rev": "fea02244d939ff135ed2f17c28435a138b090ed9",
+        "revCount": 4,
+        "type": "git",
+        "url": "https://git.beepboop.systems/stupidcomputer/private"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://git.beepboop.systems/stupidcomputer/private"
+      }
+    },
     "root": {
       "inputs": {
         "agenix": "agenix",
         "firefox-addons": "firefox-addons",
         "flagman": "flagman",
         "home-manager": "home-manager",
-        "liborg": "liborg",
-        "liborg-lsp": "liborg-lsp",
-        "liborg-nvim": "liborg-nvim",
         "llm-agents": "llm-agents",
         "nixpkgs": "nixpkgs_2",
-        "nixpkgs-unstable": "nixpkgs-unstable"
+        "nixpkgs-unstable": "nixpkgs-unstable",
+        "private": "private"
       }
     },
     "systems": {

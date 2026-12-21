@@ -30,17 +30,10 @@
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    liborg = {
-      url = "git+ssh://usr@theseus/home/usr/repos/liborg.git?ref=main";
+
+    private = {
+      url = "git+https://git.beepboop.systems/stupidcomputer/private?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    liborg-lsp = {
-      url = "git+ssh://usr@theseus/home/usr/repos/liborg-lsp.git?ref=main";
-      inputs.liborg.follows = "liborg";
-    };
-    liborg-nvim = {
-      url = "git+ssh://usr@theseus/home/usr/repos/liborg.nvim.git?ref=main";
-      inputs.liborg-lsp.follows = "liborg-lsp";
     };
   };
 
@@ -54,8 +47,9 @@
       llm-agents,
       nixpkgs,
       nixpkgs-unstable,
+      private,
       ...
-  }@inputs:
+  }@baseInputs:
   let
     system = "x86_64-linux";
     pkgs = nixpkgs.legacyPackages.${system};
@@ -65,6 +59,7 @@
     };
     ppkgs = import ./ppkgs { inherit pkgs; };
     machines = import ./common/machines.nix;
+    inputs = private.flakeInputs // baseInputs;
   in {
       nixosConfigurations = {
         theseus = nixpkgs.lib.nixosSystem {
