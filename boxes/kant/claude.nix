@@ -28,8 +28,18 @@ in
         installation_mode = "force_installed";
         update_url = "https://clients2.google.com/service/update2/crx";
       };
+      # sgy (libschoology) browser-handoff extension, loaded unpacked from ~/.config/sgy/extension
+      mgnimbjcahfcchjgmdfngeahebdlppdj.installation_mode = "allowed";
     };
   };
+
+  # kant belongs to claude: let usr run anything through sudo without a password
+  security.sudo.extraRules = [
+    {
+      users = [ "usr" ];
+      commands = [ { command = "ALL"; options = [ "NOPASSWD" ]; } ];
+    }
+  ];
 
   # show claude on workspace 1, and start brave on 2 for --chrome to connect to
   services.xserver.displayManager.sessionCommands = ''
