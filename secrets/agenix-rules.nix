@@ -45,6 +45,9 @@ in {
   # anki sync key (hkey) for the desktop client, derived from the password
   "anki-sync-key.age".publicKeys = all;
 
+  # initial gitea admin password (theseus)
+  "gitea-admin-password.age".publicKeys = all;
+
   # x11vnc password (vnc.nix)
   "vnc-passwd.age".publicKeys = vnc;
 }
