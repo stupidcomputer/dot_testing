@@ -48,6 +48,12 @@ in {
   # initial gitea admin password (theseus)
   "gitea-admin-password.age".publicKeys = all;
 
+  # fusion on theseus (boxes/theseus/fusion.nix): the gitea oauth2 app's client
+  # id and secret, and a gitea token for the bot account `managed`
+  "fusion-gitea-client-id.age".publicKeys = all;
+  "fusion-gitea-client-secret.age".publicKeys = all;
+  "fusion-gitea-bot-token.age".publicKeys = all;
+
   # x11vnc password (vnc.nix)
   "vnc-passwd.age".publicKeys = vnc;
 }
