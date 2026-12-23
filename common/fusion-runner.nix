@@ -6,9 +6,8 @@
 #   sudo -u fusion-runner -i claude
 { config, lib, pkgs, inputs, ... }:
 let
-  # Fusion's public key: `sudo fusion-ctl runners pubkey` on theseus. null = no key yet: the runner is set up
-  # but Fusion can't log in, so /runners/ shows the machine as unreachable.
-  fusionKey = null;
+  # Fusion's public key (`sudo fusion-ctl runners pubkey` on theseus); it may only run the forced command
+  fusionKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN0KiuJUWiZO1wT9PfVhpVL3ekjqTSehJtJrazxkVno2 fusion@theseus";
 in {
   imports = [ inputs.fusion.nixosModules.runner ];
 
