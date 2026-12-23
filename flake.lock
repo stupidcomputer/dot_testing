@@ -47,6 +47,28 @@
         "type": "github"
       }
     },
+    "disko": {
+      "inputs": {
+        "nixpkgs": [
+          "private",
+          "fusion",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797949780,
+        "narHash": "sha256-XwF3dhY89Ztg4EbR8qpMmMKSh+DkQxdv7xvbB/QtM/w=",
+        "owner": "nix-community",
+        "repo": "disko",
+        "rev": "2e99380b326b8007a24c3ab27551a9de8c652e1c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "disko",
+        "type": "github"
+      }
+    },
     "firefox-addons": {
       "inputs": {
         "nixpkgs": [
@@ -55,11 +77,11 @@
       },
       "locked": {
         "dir": "pkgs/firefox-addons",
-        "lastModified": 1797825775,
-        "narHash": "sha256-jyWxfKEy76DB6YelLoBD+hHZllVOgApF6eOqzj9HMVQ=",
+        "lastModified": 1797912191,
+        "narHash": "sha256-fQ305eq+I0weFl89NoV/tWJy0DKZQMnoheQbXyGnSr4=",
         "owner": "rycee",
         "repo": "nur-expressions",
-        "rev": "4399af791cdd56a245a302d60b1f5b01ebba9876",
+        "rev": "7e3dc5542c76a778703fe7b71a7cd0016be40eaa",
         "type": "gitlab"
       },
       "original": {
@@ -129,6 +151,77 @@
         "type": "github"
       }
     },
+    "flake-utils_2": {
+      "inputs": {
+        "systems": "systems_3"
+      },
+      "locked": {
+        "lastModified": 1794427683,
+        "narHash": "sha256-o7ey9gEilsxaifqJWnBDlYSKbNWYQYtKwDyXeZU2kaU=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "cd489559845d81f673a12885576016c65cbe9363",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "flake-utils_3": {
+      "inputs": {
+        "systems": "systems_4"
+      },
+      "locked": {
+        "lastModified": 1794427683,
+        "narHash": "sha256-o7ey9gEilsxaifqJWnBDlYSKbNWYQYtKwDyXeZU2kaU=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "cd489559845d81f673a12885576016c65cbe9363",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "fusion": {
+      "inputs": {
+        "disko": "disko",
+        "liborg": [
+          "private",
+          "liborg"
+        ],
+        "libschoology": [
+          "private",
+          "libschoology"
+        ],
+        "libskyward": [
+          "private",
+          "libskyward"
+        ],
+        "nixpkgs": [
+          "private",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797990542,
+        "narHash": "sha256-hhDqpXrzYrSfCsVoAZdMJ/olHSuapE2g0ky2TK/WZIk=",
+        "ref": "main",
+        "rev": "1f461586dfe9a41c4b2024385310b62f5778a752",
+        "revCount": 69,
+        "type": "git",
+        "url": "https://git.beepboop.systems/managed/fusion.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://git.beepboop.systems/managed/fusion.git"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -159,11 +252,11 @@
         "org-mode": "org-mode"
       },
       "locked": {
-        "lastModified": 1795630018,
-        "narHash": "sha256-EUBfH2fOOiJYY3/l3WMStRyODkScuRzzaoRvGHh1234=",
+        "lastModified": 1797944535,
+        "narHash": "sha256-8kSGVmtAR2VYt/JS8k6QCKiXoVbbylsX//TqMojL5JI=",
         "ref": "main",
-        "rev": "abfddb9cee87e4fb6723ec40ad67aa745055fcf2",
-        "revCount": 15,
+        "rev": "c377dd82b069bc20c769750b544fdb7fded75526",
+        "revCount": 17,
         "type": "git",
         "url": "https://git.beepboop.systems/managed/liborg.git"
       },
@@ -225,6 +318,56 @@
         "url": "https://git.beepboop.systems/managed/liborg.nvim.git"
       }
     },
+    "libschoology": {
+      "inputs": {
+        "flake-utils": "flake-utils_2",
+        "nixpkgs": [
+          "private",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797900528,
+        "narHash": "sha256-N9xx/Tw6ByXymYLEvL47yZ+ZyAXO3l9cGxeZj58I1rs=",
+        "ref": "main",
+        "rev": "00b3f95ae53016a3a3c78891b1230367b17b3e05",
+        "revCount": 79,
+        "type": "git",
+        "url": "https://git.beepboop.systems/managed/libschoology.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://git.beepboop.systems/managed/libschoology.git"
+      }
+    },
+    "libskyward": {
+      "inputs": {
+        "flake-utils": "flake-utils_3",
+        "libschoology": [
+          "private",
+          "libschoology"
+        ],
+        "nixpkgs": [
+          "private",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797831878,
+        "narHash": "sha256-um07CiyLQsHoA8NagJkL85TWZrdM3EWZqEx2fw4LYs8=",
+        "ref": "main",
+        "rev": "63856d055c8bdee78e3f27313a64df4cc0f54deb",
+        "revCount": 20,
+        "type": "git",
+        "url": "https://git.beepboop.systems/managed/libskyward.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://git.beepboop.systems/managed/libskyward.git"
+      }
+    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -235,11 +378,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1797826125,
-        "narHash": "sha256-GtIsLZIMbFpJ9xWTuGNr74GxFsTEjGAmNC0oYej+pfM=",
+        "lastModified": 1797984630,
+        "narHash": "sha256-uX4oCGNG/G8bWZJmu6+lqUm6YkzBrc9cO/fUhv4ynf4=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "8c6dbec07b33a181299788167125a8533cd7634d",
+        "rev": "bb6f430c262539e5f9761e856ca232c498fdfc08",
         "type": "github"
       },
       "original": {
@@ -266,11 +409,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1797825395,
-        "narHash": "sha256-Xzswp6UzfAy9g6lDdeD/oOK+lLb2xTOCgF/OBqr+kzo=",
+        "lastModified": 1797989708,
+        "narHash": "sha256-oKIZq9s2MYuGnnH3VsoqC59FpYKtDgtiC6445ldvpc4=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "76c2e268928a78ab47a148f6838c518b222b8aa3",
+        "rev": "fb6e4cad429baa75c98ef909055eaa2125a606de",
         "type": "github"
       },
       "original": {
@@ -281,11 +424,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1797616968,
-        "narHash": "sha256-pv6XUMHcBT2kuCpkmNAsArwMfWVDijc7woXOC/LqjFI=",
+        "lastModified": 1797892221,
+        "narHash": "sha256-prwHy0C0QfNuCFloU3kYw4FWSNToAoMHHJ2wrAoMJSw=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "048a61b1bf7f1d58f3103da0f7f4b2da8e5c261c",
+        "rev": "d2459b10f99a84d4807eb2be29a0bb2ff2330323",
         "type": "github"
       },
       "original": {
@@ -315,19 +458,22 @@
     },
     "private": {
       "inputs": {
+        "fusion": "fusion",
         "liborg": "liborg",
         "liborg-lsp": "liborg-lsp",
         "liborg-nvim": "liborg-nvim",
+        "libschoology": "libschoology",
+        "libskyward": "libskyward",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1797826283,
-        "narHash": "sha256-BmiGM0WqDKFDv+SJkuk9tXpySfD+rFhAd25xHfbWQfU=",
+        "lastModified": 1797990879,
+        "narHash": "sha256-mUE1iMs98EfTkHx21L357CGESGGchrHcq+DXt0BSdRI=",
         "ref": "main",
-        "rev": "fea02244d939ff135ed2f17c28435a138b090ed9",
-        "revCount": 4,
+        "rev": "4e22abd2fb43cb51177a086a8a341ed0fd4a0fcb",
+        "revCount": 7,
         "type": "git",
         "url": "https://git.beepboop.systems/stupidcomputer/private"
       },
@@ -365,6 +511,36 @@
       }
     },
     "systems_2": {
+      "locked": {
+        "lastModified": 1791244623,
+        "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_3": {
+      "locked": {
+        "lastModified": 1791244623,
+        "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_4": {
       "locked": {
         "lastModified": 1791244623,
         "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
