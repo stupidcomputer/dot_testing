@@ -1,7 +1,13 @@
-# the liborg repos live on this machine, so fetch them from disk instead of
-# over ssh (which fails here: "theseus" is localhost and we're running as root)
+# the private repos live on this machine, so fetch them straight from gitea's
+# repository directory instead of over https/ssh (which fails here: "theseus" is
+# localhost and we're running as root). they're inputs of the `private` flake
+# since the flake.nix reorganization. git+file:// because these are bare repos.
+G=/var/lib/gitea/repositories/managed
 sudo nixos-rebuild --flake . switch --impure -I nixos-config=./ \
   --no-write-lock-file \
-  --override-input liborg 'git+file:///home/usr/repos/liborg.git?ref=main' \
-  --override-input liborg-lsp 'git+file:///home/usr/repos/liborg-lsp.git?ref=main' \
-  --override-input liborg-nvim 'git+file:///home/usr/repos/liborg.nvim.git?ref=main'
+  --override-input private/liborg "git+file://$G/liborg.git?ref=main" \
+  --override-input private/liborg-lsp "git+file://$G/liborg-lsp.git?ref=main" \
+  --override-input private/liborg-nvim "git+file://$G/liborg.nvim.git?ref=main" \
+  --override-input private/libschoology "git+file://$G/libschoology.git?ref=main" \
+  --override-input private/libskyward "git+file://$G/libskyward.git?ref=main" \
+  --override-input private/fusion "git+file://$G/fusion.git?ref=main"
