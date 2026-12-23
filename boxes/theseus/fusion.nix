@@ -9,7 +9,7 @@
 #   agenix -e fusion-gitea-bot-token.age       a Gitea token for the bot account `managed`
 # (from secrets/, RULES=agenix-rules.nix). systemd hands them to fusion.service as credentials (root-readable is
 # enough; the fusion user never reads the files itself).
-{ config, lib, pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, machines, ... }:
 let
   domain = "fusion.beepboop.systems";
   fusion = config.services.fusion;
@@ -29,6 +29,9 @@ in {
     gitea.clientSecretFile = config.age.secrets.fusion-gitea-client-secret.path;
     gitea.botTokenFile = config.age.secrets.fusion-gitea-bot-token.path;
     backup.enable = true; # nightly to /var/backup/fusion (SQLite online backup + org clone)
+    # Fusion's top bar on git.beepboop.systems' pages too: installs two templates into gitea's custom dir before
+    # gitea starts (gitea restarts when they change). If Fusion is down, gitea shows its own navbar after 8 s.
+    giteaHeader.enable = true;
     settings = {
       gitea = {
         url = "https://git.beepboop.systems";
@@ -39,17 +42,61 @@ in {
       # host-only cookie and integrations under /i/<name>/ until the cookie-domain question is answered
     };
 
-    # later, each once its secrets exist (Fusion's NEEDS_HUMAN list):
-    # vaultwarden = {   # bitwarden.beepboop.systems (vaultwarden.nix); Fusion's own account + org "Fusion"
-    #   enable = true;
-    #   url = "http://127.0.0.1:8000";
-    #   credentialsFile = "/etc/fusion/vaultwarden.toml";
-    # };
-    # integrations = {
-    #   schoology.package = inputs.fusion.packages.${pkgs.stdenv.hostPlatform.system}.integration-schoology;
-    #   skyward.package = inputs.fusion.packages.${pkgs.stdenv.hostPlatform.system}.integration-skyward;
-    # };
-    # giteaHeader.enable = true;   # the shared header on git.beepboop.systems' pages
+    # the OpenAI-compatible endpoint (/v1) agents and runs use. API keys go into Fusion's secret store, not here:
+    #   fusion-ctl secret set openrouter/api-key       (on theseus; paste the key)
+    router = {
+      default_model = "fast";
+      backends = {
+        openrouter = { };
+        # copernicus' ollama over the tailnet (needs services.ollama there, listening on its tailnet address);
+        # priced by wall time
+        ollama = {
+          url = "http://${machines.copernicus.ip-addrs.intnet}:11434/v1";
+          usd_per_hour = "0.10";
+        };
+      };
+      aliases = {
+        local = { backend = "ollama"; model = "qwen2.5-coder:7b"; description = "on copernicus"; };
+        viaOR = model: description: { backend = "openrouter"; inherit model description; };
+        fast = viaOR "qwen/qwen4-35b-a3b" "default: Qwen 4 35B-A3B, cheap and quick ($0.02/$0.15)";
+        smart = viaOR "anthropic/claude-sonnet-5.6" "hard problems: Claude Sonnet 5.6 ($2/$10)";
+        qwen = viaOR "qwen/qwen4-max" "Qwen 4 Max ($1.43/$4.28)";
+        qwen-coder = viaOR "qwen/qwen3-coder-next" "Qwen3 Coder Next ($0.12/$0.80)";
+        deepseek = viaOR "deepseek/deepseek-v4.1-flash-1214" "DeepSeek V4.1 Flash ($0.03/$0.46)";
+        kimi = viaOR "moonshotai/kimi-k3.1-pro" "Kimi K3.1 Pro ($0.23/$8.99)";
+        glm = viaOR "z-ai/glm-5.4" "GLM 5.4 ($1.40/$4.40)";
+        mistral = viaOR "mistralai/mistral-5-flash" "Mistral 5 Flash ($0.08/$0.24)";
+        gemini = viaOR "google/gemini-helium" "Gemini Helium ($1.50/$7.50)";
+        gpt = viaOR "openai/gpt-6.2-sol" "GPT-6.2 Sol ($2/$10)";
+      };
+    };
+
+    # machines Fusion hands work to over ssh (user fusion-runner). Each needs inputs.fusion.nixosModules.runner
+    # with Fusion's key (fusion-ctl runners pubkey), then `fusion-ctl runners trust <name>` once; until then
+    # /runners/ shows it unreachable. Work avoids whichever machine you're using, and battery.
+    runners.machines = {
+      copernicus = {
+        host = machines.copernicus.ip-addrs.intnet;
+        labels = [ "x86_64-linux" "ollama" ];
+        usd_per_cpu_hour = "0.00";
+        max_runs = 4;
+      };
+      kant = {
+        host = machines.kant.ip-addrs.intnet;
+        labels = [ "x86_64-linux" ];
+        usd_per_cpu_hour = "0.00";
+        max_runs = 2;
+      };
+    };
+
+    # /org/: the org repo, read with your Emacs settings (read as Lisp, never run). The `fusion` user needs
+    # write on the org repo (web edits are commits, agent edits are PRs) and read on managed/dot_testing.
+    org = {
+      repo = "stupidcomputer/org";
+      branch = "main";
+      init_el = "gitea:managed/dot_testing/config/emacs/init.el";
+      extra_settings = [ "gitea:managed/dot_testing/config/emacs/lisp/u-org.el" ];
+    };
   };
 
   services.nginx.virtualHosts.${domain} = let
