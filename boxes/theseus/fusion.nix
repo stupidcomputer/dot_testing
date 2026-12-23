@@ -77,13 +77,13 @@ in {
       runners.machines = {
         copernicus = {
           host = machines.copernicus.ip-addrs.intnet;
-          labels = [ "x86_64-linux" "ollama" ];
+          labels = [ "x86_64-linux" "ollama" "claude-code" ];
           usd_per_cpu_hour = "0"; # free: your own machines
           max_runs = 4;
         };
         kant = {
           host = machines.kant.ip-addrs.intnet;
-          labels = [ "x86_64-linux" ];
+          labels = [ "x86_64-linux" "claude-code" ];
           usd_per_cpu_hour = "0"; # free: your own machines
           max_runs = 2;
         };
