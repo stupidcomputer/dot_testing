@@ -1,13 +1,14 @@
 # Fusion (managed/fusion) on theseus, next to the Gitea and Vaultwarden that already live here.
 # https://fusion.beepboop.systems; sign-in is through git.beepboop.systems (OAuth2), only stupidcomputer may sign in.
 #
-# Before the first rebuild with this file (root-only files, outside the store; see Fusion's docs/DEPLOY.md):
-#   - DNS: fusion.beepboop.systems -> theseus (for ACME)
-#   - an OAuth2 app on Gitea (Settings -> Applications, confidential), redirect URI
-#     https://fusion.beepboop.systems/auth/callback:
-#       /etc/fusion/gitea-client-id, /etc/fusion/gitea-client-secret
-#   - a Gitea token for the bot account `managed`: /etc/fusion/gitea-bot-token
-#   (install -d -m 700 /etc/fusion; install -m 600 ... ; fusion.service won't start without them)
+# Before the first rebuild: DNS fusion.beepboop.systems -> theseus (for ACME), an OAuth2 app on Gitea
+# (confidential, redirect URI https://fusion.beepboop.systems/auth/callback), and the three agenix secrets below
+# filled in (they hold a placeholder until then):
+#   agenix -e fusion-gitea-client-id.age       the app's client id
+#   agenix -e fusion-gitea-client-secret.age   the app's client secret
+#   agenix -e fusion-gitea-bot-token.age       a Gitea token for the bot account `managed`
+# (from secrets/, RULES=agenix-rules.nix). systemd hands them to fusion.service as credentials (root-readable is
+# enough; the fusion user never reads the files itself).
 { config, lib, pkgs, inputs, ... }:
 let
   domain = "fusion.beepboop.systems";
@@ -15,15 +16,18 @@ let
 in {
   imports = [ inputs.fusion.nixosModules.default ];
 
+  age.secrets = lib.genAttrs [ "fusion-gitea-client-id" "fusion-gitea-client-secret" "fusion-gitea-bot-token" ]
+    (name: { file = ../../secrets/${name}.age; });
+
   services.fusion = {
     enable = true;
     hostName = domain;
     # the vhost is below, in theseus' style: Fusion's own reverseProxy turns on nginx's recommended* settings for
     # every vhost here (gitea.nix sets its proxy headers by hand, they'd be sent twice) and wants port 443 (sslh)
     reverseProxy.enable = false;
-    credentialFiles.gitea-client-id = "/etc/fusion/gitea-client-id";
-    gitea.clientSecretFile = "/etc/fusion/gitea-client-secret";
-    gitea.botTokenFile = "/etc/fusion/gitea-bot-token";
+    credentialFiles.gitea-client-id = config.age.secrets.fusion-gitea-client-id.path;
+    gitea.clientSecretFile = config.age.secrets.fusion-gitea-client-secret.path;
+    gitea.botTokenFile = config.age.secrets.fusion-gitea-bot-token.path;
     backup.enable = true; # nightly to /var/backup/fusion (SQLite online backup + org clone)
     settings = {
       gitea = {
