@@ -8,6 +8,7 @@
     ../../common/vnc.nix
     ./agenix.nix
     ./sshd.nix
+    ../../common/fusion-runner.nix
 #    ./sunshine.nix
   ];
 

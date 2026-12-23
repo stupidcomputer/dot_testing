@@ -9,6 +9,7 @@
     ./agenix.nix
     ./sshd.nix
     ./claude.nix
+    ../../common/fusion-runner.nix
   ];
 
   services.ryande.enable = true;
