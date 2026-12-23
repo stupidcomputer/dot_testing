@@ -16,7 +16,7 @@ let
 in {
   imports = [ inputs.fusion.nixosModules.default ];
 
-  age.secrets = lib.genAttrs [ "fusion-gitea-client-id" "fusion-gitea-client-secret" "fusion-gitea-bot-token" ]
+  age.secrets = lib.genAttrs [ "fusion-gitea-client-id" "fusion-gitea-client-secret" "fusion-gitea-bot-token" "fusion-vaultwarden" ]
     (name: { file = ../../secrets/${name}.age; });
 
   services.fusion = {
@@ -110,16 +110,25 @@ in {
       # host-only cookie and integrations under /i/<name>/ until the cookie-domain question is answered
     };
 
-    # later, each once its secrets exist (Fusion's NEEDS_HUMAN list):
-    # vaultwarden = {   # bitwarden.beepboop.systems (vaultwarden.nix); Fusion's own account + org "Fusion"
-    #   enable = true;
-    #   url = "http://127.0.0.1:8000";
-    #   credentialsFile = "/etc/fusion/vaultwarden.toml";
-    # };
-    # integrations = {
-    #   schoology.package = inputs.fusion.packages.${pkgs.stdenv.hostPlatform.system}.integration-schoology;
-    #   skyward.package = inputs.fusion.packages.${pkgs.stdenv.hostPlatform.system}.integration-skyward;
-    # };
+    # Secrets come from the Vaultwarden on this machine (vaultwarden.nix, bitwarden.beepboop.systems): Fusion signs in as
+    # its own vault account and reads only the items shared into the organization "Fusion", collection "Fusion".
+    # Until that account exists and fusion-vaultwarden.age holds its credentials, /secrets/ shows the vault as failing
+    # and nothing that needs a secret works (the service itself still starts). One-time steps, docs/DEPLOY.md
+    # "Secrets in Vaultwarden" 1-6, in the web vault: Fusion's account (invite it from /admin, signups are off) + its
+    # API key, org + collection "Fusion", invite and confirm the account, share the items (openrouter/api-key, item
+    # `schoology` with hidden fields session/credentials, item `skyward` with field credentials). Then
+    #   agenix -e fusion-vaultwarden.age      client_id = "user.…"  client_secret = "…"  password = "…"
+    vaultwarden = {
+      enable = true;
+      url = "http://127.0.0.1:8000"; # same machine; nginx in front is only for browsers
+      credentialsFile = config.age.secrets.fusion-vaultwarden.path;
+    };
+    # read-only Schoology and Skyward views (/i/schoology/, /i/skyward/); they say "needs sign-in" until their items
+    # are in the vault (Schoology: session.json from `sgy login` on a laptop; Skyward: credentials.toml)
+    integrations = {
+      schoology.package = inputs.fusion.packages.${pkgs.stdenv.hostPlatform.system}.integration-schoology;
+      skyward.package = inputs.fusion.packages.${pkgs.stdenv.hostPlatform.system}.integration-skyward;
+    };
   };
 
   services.nginx.virtualHosts.${domain} = let

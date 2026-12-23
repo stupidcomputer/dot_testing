@@ -53,6 +53,8 @@ in {
   "fusion-gitea-client-id.age".publicKeys = all;
   "fusion-gitea-client-secret.age".publicKeys = all;
   "fusion-gitea-bot-token.age".publicKeys = all;
+  # Fusion's Vaultwarden bootstrap (TOML: client_id, client_secret, password of Fusion's own vault account)
+  "fusion-vaultwarden.age".publicKeys = all;
 
   # x11vnc password (vnc.nix)
   "vnc-passwd.age".publicKeys = vnc;
