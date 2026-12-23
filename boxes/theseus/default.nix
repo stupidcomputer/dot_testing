@@ -9,6 +9,7 @@
     ./calendar-sync.nix
     ./flagman.nix
     ./flasktrack.nix
+    ./fusion.nix
     ./gitea.nix
     ./headscale.nix
     ./nginx.nix
