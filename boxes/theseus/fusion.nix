@@ -28,7 +28,10 @@ in {
     credentialFiles.gitea-client-id = config.age.secrets.fusion-gitea-client-id.path;
     gitea.clientSecretFile = config.age.secrets.fusion-gitea-client-secret.path;
     gitea.botTokenFile = config.age.secrets.fusion-gitea-bot-token.path;
-    backup.enable = true; # nightly to /var/backup/fusion (SQLite online backup + org clone)
+    backup.enable = true; # nightly to /var/backup/fusion (SQLite online backup and state files)
+    # /org/ reads stupidcomputer/org straight from gitea's repository on this machine (fusion joins the gitea group,
+    # read-only): no clone, no fetch. Edits, capture and agent PRs are commits gitea makes through its API.
+    org.localGiteaRepos = true;
     # Fusion's top bar on git.beepboop.systems' pages too: installs two templates into gitea's custom dir before
     # gitea starts (gitea restarts when they change). If Fusion is down, gitea shows its own navbar after 8 s.
     giteaHeader.enable = true;
