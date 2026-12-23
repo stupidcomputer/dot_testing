@@ -56,18 +56,17 @@ in {
         };
       };
       aliases = {
-        local = { backend = "ollama"; model = "qwen2.5-coder:7b"; description = "on copernicus"; };
-        viaOR = model: description: { backend = "openrouter"; inherit model description; };
-        fast = viaOR "qwen/qwen4-35b-a3b" "default: Qwen 4 35B-A3B, cheap and quick ($0.02/$0.15)";
-        smart = viaOR "anthropic/claude-sonnet-5.6" "hard problems: Claude Sonnet 5.6 ($2/$10)";
-        qwen = viaOR "qwen/qwen4-max" "Qwen 4 Max ($1.43/$4.28)";
-        qwen-coder = viaOR "qwen/qwen3-coder-next" "Qwen3 Coder Next ($0.12/$0.80)";
-        deepseek = viaOR "deepseek/deepseek-v4.1-flash-1214" "DeepSeek V4.1 Flash ($0.03/$0.46)";
-        kimi = viaOR "moonshotai/kimi-k3.1-pro" "Kimi K3.1 Pro ($0.23/$8.99)";
-        glm = viaOR "z-ai/glm-5.4" "GLM 5.4 ($1.40/$4.40)";
-        mistral = viaOR "mistralai/mistral-5-flash" "Mistral 5 Flash ($0.08/$0.24)";
-        gemini = viaOR "google/gemini-helium" "Gemini Helium ($1.50/$7.50)";
-        gpt = viaOR "openai/gpt-6.2-sol" "GPT-6.2 Sol ($2/$10)";
+          fast = { backend = "openrouter"; model = "qwen/qwen4-35b-a3b"; description = "default: Qwen 4 35B-A3B, cheap and quick ($0.02/$0.15)"; };
+          smart = { backend = "openrouter"; model = "anthropic/claude-sonnet-5.6"; description = "hard problems: Claude Sonnet 5.6 ($2/$10)"; };
+          local = { backend = "ollama"; model = "qwen2.5-coder:7b"; description = "copernicus, nothing leaves home"; };
+
+          qwen = { backend = "openrouter"; model = "qwen/qwen4-max"; description = "Qwen 4 Max ($1.43/$4.28)"; };
+          qwen-coder = { backend = "openrouter"; model = "qwen/qwen3-coder-next"; description = "Qwen3 Coder Next ($0.12/$0.80)"; };
+          deepseek = { backend = "openrouter"; model = "deepseek/deepseek-v4.1-flash-1214"; description = "DeepSeek V4.1 Flash ($0.03/$0.46)"; };
+          kimi = { backend = "openrouter"; model = "moonshotai/kimi-k3.1-pro"; description = "Kimi K3.1 Pro ($0.23/$8.99)"; };
+          glm = { backend = "openrouter"; model = "z-ai/glm-5.4"; description = "GLM 5.4 ($1.40/$4.40)"; };
+          mistral = { backend = "openrouter"; model = "mistralai/mistral-5-flash"; description = "Mistral 5 Flash ($0.08/$0.24)"; };
+          gemini = { backend = "openrouter"; model = "google/gemini-helium"; description = "Gemini Helium ($1.50/$7.50)"; };
       };
     };
 
