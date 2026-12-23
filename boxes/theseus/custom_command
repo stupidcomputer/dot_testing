@@ -1,13 +1,12 @@
-# the private repos live on this machine, so fetch them straight from gitea's
-# repository directory instead of over https/ssh (which fails here: "theseus" is
-# localhost and we're running as root). they're inputs of the `private` flake
-# since the flake.nix reorganization. git+file:// because these are bare repos.
-G=/var/lib/gitea/repositories/managed
-sudo nixos-rebuild --flake . switch --impure -I nixos-config=./ \
-  --no-write-lock-file \
-  --override-input private/liborg "git+file://$G/liborg.git?ref=main" \
-  --override-input private/liborg-lsp "git+file://$G/liborg-lsp.git?ref=main" \
-  --override-input private/liborg-nvim "git+file://$G/liborg.nvim.git?ref=main" \
-  --override-input private/libschoology "git+file://$G/libschoology.git?ref=main" \
-  --override-input private/libskyward "git+file://$G/libskyward.git?ref=main" \
-  --override-input private/fusion "git+file://$G/fusion.git?ref=main"
+# the private repos (stupidcomputer/private and its inputs: managed/liborg*,
+# libschoology, libskyward, fusion) live on this machine. root can't fetch them
+# over https (no gitea login), so point git at gitea's repository directory for
+# this one command: the lock file keeps the https URLs and the private flake's
+# `follows` still apply (--override-input would drop them). safe.directory: the
+# repos are owned by gitea, not root.
+sudo env \
+  GIT_CONFIG_COUNT=2 \
+  GIT_CONFIG_KEY_0='url.file:///var/lib/gitea/repositories/.insteadOf' \
+  GIT_CONFIG_VALUE_0='https://git.beepboop.systems/' \
+  GIT_CONFIG_KEY_1=safe.directory GIT_CONFIG_VALUE_1='*' \
+  nixos-rebuild --flake . switch --impure -I nixos-config=./ --no-write-lock-file
