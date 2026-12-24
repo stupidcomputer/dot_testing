@@ -18,6 +18,27 @@
         "type": "github"
       }
     },
+    "anki-mcp": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798095976,
+        "narHash": "sha256-zx802xSKsEOUbTtnesZIcOa9o1wA1g4fb/+CGSIm0iM=",
+        "ref": "main",
+        "rev": "e092b6e09423dd333848ae7cd543734e66732dff",
+        "revCount": 2,
+        "type": "git",
+        "url": "https://git.beepboop.systems/managed/anki-mcp.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://git.beepboop.systems/managed/anki-mcp.git"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -208,11 +229,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798056220,
-        "narHash": "sha256-h6zHsxbXGStuUMXp6dKRb2JtJIPCJ1rmayvw1yowMMs=",
+        "lastModified": 1798094951,
+        "narHash": "sha256-EKF+WMS4+2LanS/cAHwJcqbTo56WtSP5n/ah+14M8bg=",
         "ref": "main",
-        "rev": "7889e1a1894bbdbeffe6d2f7a38acf44f53db284",
-        "revCount": 87,
+        "rev": "22b52197787e2e55a1fbfe8383733b4ab739c144",
+        "revCount": 92,
         "type": "git",
         "url": "ssh://gitea@git.beepboop.systems:443/managed/fusion.git"
       },
@@ -469,11 +490,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798056910,
-        "narHash": "sha256-Dn3y+ejnu1js0l9PSZqMUmEyRpYZLYGdSBtuAn1XB50=",
+        "lastModified": 1798094994,
+        "narHash": "sha256-9/yse8CJX8tEtDtshyX0LZiLbpD4ZeaVuqpE0WdmU58=",
         "ref": "main",
-        "rev": "e6ad7576d8370b87c9526fd5c7e85ca4aaa03fc2",
-        "revCount": 12,
+        "rev": "5188746bfa383d3bad48a358837bad9fb0c112e9",
+        "revCount": 14,
         "type": "git",
         "url": "https://git.beepboop.systems/stupidcomputer/private"
       },
@@ -486,6 +507,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "anki-mcp": "anki-mcp",
         "firefox-addons": "firefox-addons",
         "flagman": "flagman",
         "home-manager": "home-manager",
