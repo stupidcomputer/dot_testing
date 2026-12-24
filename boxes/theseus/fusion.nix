@@ -117,18 +117,22 @@ in {
     # and nothing that needs a secret works (the service itself still starts). One-time steps, docs/DEPLOY.md
     # "Secrets in Vaultwarden" 1-6, in the web vault: Fusion's account (invite it from /admin, signups are off) + its
     # API key, org + collection "Fusion", invite and confirm the account, share the items (openrouter/api-key, item
-    # `schoology` with hidden fields session/credentials, item `skyward` with field credentials). Then
+    # `schoology` with hidden field credentials, item `skyward` with field credentials; never a session). Then
     #   agenix -e fusion-vaultwarden.age      client_id = "user.…"  client_secret = "…"  password = "…"
     vaultwarden = {
       enable = true;
       url = "http://127.0.0.1:8000"; # same machine; nginx in front is only for browsers
       credentialsFile = config.age.secrets.fusion-vaultwarden.path;
     };
-    # read-only Schoology and Skyward views (/i/schoology/, /i/skyward/); they say "needs sign-in" until their items
-    # are in the vault (Schoology: session.json from `sgy login` on a laptop; Skyward: credentials.toml)
+    # read-only Schoology and Skyward views (/i/schoology/, /i/skyward/); they sign in by themselves with the vault's
+    # credentials.toml items. If Schoology's sign-in is challenged: paste `sgy login`'s session.json on its Sign-in page.
+    # School Gmail and Drive (/i/gmail/, /i/gdrive/) need no vault item: run integrations/gdrive/gdrive_login.py on a
+    # computer with a screen and paste its output on both Sign-in pages. Only you can send mail or change files; agents read.
     integrations = {
       schoology.package = inputs.fusion.packages.${pkgs.stdenv.hostPlatform.system}.integration-schoology;
       skyward.package = inputs.fusion.packages.${pkgs.stdenv.hostPlatform.system}.integration-skyward;
+      gmail.package = inputs.fusion.packages.${pkgs.stdenv.hostPlatform.system}.integration-gmail;
+      gdrive.package = inputs.fusion.packages.${pkgs.stdenv.hostPlatform.system}.integration-gdrive;
     };
   };
 
