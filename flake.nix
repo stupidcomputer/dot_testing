@@ -11,11 +11,6 @@
   };
 
   inputs = {
-    # reviews Anki cards from the Claude app (boxes/theseus/anki-mcp.nix)
-    anki-mcp = {
-      url = "git+https://git.beepboop.systems/managed/anki-mcp.git?ref=main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     flagman = {
       url = "git+ssh://git@github.com/stupidcomputer/flagman.git";
       inputs.nixpkgs.follows = "nixpkgs";
