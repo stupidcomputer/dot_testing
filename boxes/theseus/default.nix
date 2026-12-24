@@ -6,6 +6,7 @@
     ../../common/tailscale.nix
 
     ./anki.nix
+    ./anki-mcp.nix
     ./calendar-sync.nix
     ./flagman.nix
     ./flasktrack.nix

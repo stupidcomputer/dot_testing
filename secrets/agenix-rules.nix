@@ -44,6 +44,8 @@ in {
   "anki-sync-password.age".publicKeys = all;
   # anki sync key (hkey) for the desktop client, derived from the password
   "anki-sync-key.age".publicKeys = all;
+  # what you type on anki-mcp.beepboop.systems when connecting Claude (boxes/theseus/anki-mcp.nix)
+  "anki-mcp-auth.age".publicKeys = all;
 
   # initial gitea admin password (theseus)
   "gitea-admin-password.age".publicKeys = all;
