@@ -208,18 +208,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1797995841,
-        "narHash": "sha256-Fp6zNBgIEkwEbzqzD3Db6xaHW2EbqeAKfuJIjFbR23c=",
+        "lastModified": 1798056220,
+        "narHash": "sha256-h6zHsxbXGStuUMXp6dKRb2JtJIPCJ1rmayvw1yowMMs=",
         "ref": "main",
-        "rev": "3f0481ac6b698532c921d197b6cf6d145028a06d",
-        "revCount": 75,
+        "rev": "7889e1a1894bbdbeffe6d2f7a38acf44f53db284",
+        "revCount": 87,
         "type": "git",
-        "url": "https://git.beepboop.systems/managed/fusion.git"
+        "url": "ssh://gitea@git.beepboop.systems:443/managed/fusion.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "https://git.beepboop.systems/managed/fusion.git"
+        "url": "ssh://gitea@git.beepboop.systems:443/managed/fusion.git"
       }
     },
     "home-manager": {
@@ -258,12 +258,12 @@
         "rev": "c377dd82b069bc20c769750b544fdb7fded75526",
         "revCount": 17,
         "type": "git",
-        "url": "https://git.beepboop.systems/managed/liborg.git"
+        "url": "ssh://gitea@git.beepboop.systems:443/managed/liborg.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "https://git.beepboop.systems/managed/liborg.git"
+        "url": "ssh://gitea@git.beepboop.systems:443/managed/liborg.git"
       }
     },
     "liborg-lsp": {
@@ -284,12 +284,12 @@
         "rev": "4d2d751d2b152b988f3c035a8e40389bc8fd9752",
         "revCount": 7,
         "type": "git",
-        "url": "https://git.beepboop.systems/managed/liborg-lsp.git"
+        "url": "ssh://gitea@git.beepboop.systems:443/managed/liborg-lsp.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "https://git.beepboop.systems/managed/liborg-lsp.git"
+        "url": "ssh://gitea@git.beepboop.systems:443/managed/liborg-lsp.git"
       }
     },
     "liborg-nvim": {
@@ -310,12 +310,12 @@
         "rev": "6db7140b0add9d79ff9b144df59fc25764d500f9",
         "revCount": 8,
         "type": "git",
-        "url": "https://git.beepboop.systems/managed/liborg.nvim.git"
+        "url": "ssh://gitea@git.beepboop.systems:443/managed/liborg.nvim.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "https://git.beepboop.systems/managed/liborg.nvim.git"
+        "url": "ssh://gitea@git.beepboop.systems:443/managed/liborg.nvim.git"
       }
     },
     "libschoology": {
@@ -333,12 +333,12 @@
         "rev": "00b3f95ae53016a3a3c78891b1230367b17b3e05",
         "revCount": 79,
         "type": "git",
-        "url": "https://git.beepboop.systems/managed/libschoology.git"
+        "url": "ssh://gitea@git.beepboop.systems:443/managed/libschoology.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "https://git.beepboop.systems/managed/libschoology.git"
+        "url": "ssh://gitea@git.beepboop.systems:443/managed/libschoology.git"
       }
     },
     "libskyward": {
@@ -360,12 +360,12 @@
         "rev": "63856d055c8bdee78e3f27313a64df4cc0f54deb",
         "revCount": 20,
         "type": "git",
-        "url": "https://git.beepboop.systems/managed/libskyward.git"
+        "url": "ssh://gitea@git.beepboop.systems:443/managed/libskyward.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "https://git.beepboop.systems/managed/libskyward.git"
+        "url": "ssh://gitea@git.beepboop.systems:443/managed/libskyward.git"
       }
     },
     "llm-agents": {
@@ -469,11 +469,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797996175,
-        "narHash": "sha256-tilBD6m1KtpXsx3wHpMYUTi5Im4sjQiNhvYmwsEDU/k=",
+        "lastModified": 1798056910,
+        "narHash": "sha256-Dn3y+ejnu1js0l9PSZqMUmEyRpYZLYGdSBtuAn1XB50=",
         "ref": "main",
-        "rev": "a65eb5e7260e015f7d594df745289e10e2b10747",
-        "revCount": 8,
+        "rev": "e6ad7576d8370b87c9526fd5c7e85ca4aaa03fc2",
+        "revCount": 12,
         "type": "git",
         "url": "https://git.beepboop.systems/stupidcomputer/private"
       },
