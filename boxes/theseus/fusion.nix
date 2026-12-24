@@ -89,6 +89,7 @@ in {
           labels = [ "x86_64-linux" "claude-code" ];
           usd_per_cpu_hour = "0"; # free: your own machines
           max_runs = 2;
+          dedicated = true; # auxiliary computation only: never "in use" (needs fusion 45ded86+)
         };
       };
 
