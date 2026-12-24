@@ -229,11 +229,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798094951,
-        "narHash": "sha256-EKF+WMS4+2LanS/cAHwJcqbTo56WtSP5n/ah+14M8bg=",
+        "lastModified": 1798103604,
+        "narHash": "sha256-cwqfI44Nee/wS9deDxjd48Iw+GXRiBPyp4KX1ncW6q8=",
         "ref": "main",
-        "rev": "22b52197787e2e55a1fbfe8383733b4ab739c144",
-        "revCount": 92,
+        "rev": "b667cd618108f84b3180a026321f436ea71e447c",
+        "revCount": 93,
         "type": "git",
         "url": "ssh://gitea@git.beepboop.systems:443/managed/fusion.git"
       },
@@ -490,11 +490,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798094994,
-        "narHash": "sha256-9/yse8CJX8tEtDtshyX0LZiLbpD4ZeaVuqpE0WdmU58=",
+        "lastModified": 1798103922,
+        "narHash": "sha256-lgMIdM4Z2/Dob5TE3h7dvpJJSAPkOO0LR8un8IuUTg4=",
         "ref": "main",
-        "rev": "5188746bfa383d3bad48a358837bad9fb0c112e9",
-        "revCount": 14,
+        "rev": "71c1fa0a64e50339811232c6b23e035c9addd8c8",
+        "revCount": 15,
         "type": "git",
         "url": "https://git.beepboop.systems/stupidcomputer/private"
       },
