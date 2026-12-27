@@ -1,7 +1,5 @@
 { config, pkgs, lib, machines, ... }:
 let
-  # the only machines allowed to be exit nodes. headscale leaves routes
-  # unapproved by default, so nothing else becomes one
   exitNodes = [ machines.theseus machines.copernicus ];
 in
 {
@@ -17,7 +15,54 @@ in
         base_domain = "ts.beepboop.systems";
         override_local_dns = false;
       };
+      database = {
+        type = "postgres";
+        postgres = {
+          host = "/run/postgresql";
+          port = config.services.postgresql.settings.port;
+          name = "headscale";
+          user = "headscale";
+        };
+      };
     };
+  };
+
+  services.postgresql = {
+    enable = true;
+    ensureDatabases = [ "headscale" ];
+    ensureUsers = [ { name = "headscale"; ensureDBOwnership = true; } ];
+  };
+
+  systemd.services.headscale = {
+    after = [ "postgresql.target" "headscale-to-postgres.service" ];
+    requires = [ "postgresql.target" "headscale-to-postgres.service" ];
+  };
+
+  systemd.services.headscale-to-postgres = {
+    description = "move headscale's database from sqlite to postgresql";
+    after = [ "postgresql.target" "postgresql-setup.service" ];
+    requires = [ "postgresql.target" "postgresql-setup.service" ];
+    path = [ config.services.headscale.package ];
+    serviceConfig = {
+      Type = "oneshot";
+      User = "headscale";
+      Group = "headscale";
+      StateDirectory = "headscale";
+      StateDirectoryMode = "0750";
+      UMask = "0077";
+      PrivateTmp = true;
+      TimeoutStartSec = 120;
+    };
+    script = ''
+      cd /var/lib/headscale
+      if [ ! -e db.sqlite ]; then exit 0; fi
+      # any command that opens the database makes the tables; without a policy in it, this one then fails
+      headscale --config ${config.services.headscale.configFile} --force policy get --bypass-grpc-and-access-database-directly || true
+      ${pkgs.python3.withPackages (p: [ p.psycopg ])}/bin/python ${./headscale-to-postgres.py} db.sqlite "host=/run/postgresql dbname=headscale"
+      for f in db.sqlite db.sqlite-wal db.sqlite-shm; do
+        if [ -e "$f" ]; then mv "$f" "before-postgres.''${f#db.}"; fi
+      done
+    '';
   };
 
   systemd.services.headscale-exit-nodes = {
@@ -32,7 +77,6 @@ in
       Restart = "on-failure";
       RestartSec = 10;
     };
-    # approve-routes replaces the node's whole list of approved routes
     script = ''
       nodes=$(headscale nodes list -o json)
       for ip in ${lib.escapeShellArgs (map (m: m.ip-addrs.intnet) exitNodes)}; do
@@ -59,6 +103,5 @@ in
     };
   };
 
-  # let tailnet peers reach everything on theseus
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
 }

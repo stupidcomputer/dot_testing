@@ -4,7 +4,7 @@ let
   cfg = config.services.gitea.settings;
   admin = {
     username = "administrator";
-    email = "ryan@beepboop.systems"; # matches git commits, so gitea links them
+    email = "ryan@beepboop.systems";
   };
 in {
   age.secrets.gitea-admin-password = {
@@ -22,18 +22,18 @@ in {
         SSH_PORT = 443; # sslh forwards ssh on 443 to the system sshd
       };
       service = {
-        # accounts can only be made by an admin
         DISABLE_REGISTRATION = true;
-        # nothing (repos, users, explore page) is visible without logging in
         REQUIRE_SIGNIN_VIEW = true;
       };
       session.COOKIE_SECURE = true;
     };
   };
 
-  # make the first admin account. does nothing once any admin exists, so changing
-  # the secret later won't change the password
   systemd.services.gitea.preStart = lib.mkAfter ''
+    for f in ${config.services.gitea.customDir}/templates/custom/{header,body_inner_pre}.tmpl; do
+      if grep -qs "Fusion's shared header" "$f"; then rm "$f"; fi
+    done
+
     admins=$(gitea admin user list --admin)
     if ! grep -qE '^[0-9]+ ' <<< "$admins"; then
       password=$(< ${config.age.secrets.gitea-admin-password.path})

@@ -9,7 +9,6 @@
     ./agenix.nix
     ./sshd.nix
     ./claude.nix
-    ../../common/fusion-runner.nix
   ];
 
   services.ryande.enable = true;
@@ -22,9 +21,6 @@
     defaultSession = "none+i3";
   };
 
-  # nouveau takes a couple of seconds to come up (it has to load the GSP
-  # firmware). ly only tries autologin once, so if Xorg starts before the gpu
-  # exists, autologin fails. 01:00.0 is the nvidia card, which drives the panel
   services.udev.extraRules = ''
     SUBSYSTEM=="drm", ENV{DEVTYPE}=="drm_minor", KERNEL=="card[0-9]*", ENV{ID_PATH}=="pci-0000:01:00.0", TAG+="systemd"
   '';
@@ -39,7 +35,6 @@
     cores = 16;
     max-jobs = 24;
   };
-#  nixpkgs.config.cudaSupport = true;
 
   environment.systemPackages = with pkgs; [
     moonlight-qt
@@ -91,6 +86,12 @@
   };
 
   powerManagement.cpuFreqGovernor = "performance";
+
+  systemd.tmpfiles.rules = [ "w /sys/devices/system/cpu/intel_pstate/no_turbo - - - - 1" ];
+  systemd.services.nix-daemon.serviceConfig = {
+    CPUQuota = "400%";
+    CPUWeight = 50;
+  };
 
   # keep running with the lid closed
   services.logind.settings.Login = {

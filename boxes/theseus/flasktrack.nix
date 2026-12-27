@@ -1,48 +1,72 @@
-{ pkgs, ppkgs, config, ... }:
+{ pkgs, inputs, lib, config, ... }:
 let
-  flasktrack = ppkgs.flasktrack;
-  appEnv = pkgs.python3.withPackages (p: with p; [
-    waitress
-    flask
-  ]);
+  flasktrack = pkgs.callPackage "${inputs.flasktrack}/package.nix" { };
+  port = 8042;
 in {
-  age.secrets.flasktrack = {
-    file = ../../secrets/flasktrack-secret.age;
-    owner = "flasktrack";
+  age.secrets.flasktrack.file = ../../secrets/flasktrack-secret.age;
+
+  services.postgresql = {
+    enable = true;
+    ensureDatabases = [ "flasktrack" ];
+    ensureUsers = [ { name = "flasktrack"; ensureDBOwnership = true; } ];
   };
 
   systemd.services.flasktrack = {
+    description = "phone location tracker";
     wantedBy = [ "multi-user.target" ];
+    after = [ "postgresql.target" "postgresql-setup.service" ];
+    requires = [ "postgresql.target" "postgresql-setup.service" ];
+    restartTriggers = [ config.age.secrets.flasktrack.file ];
     environment = {
-      FLASKTRACK_CREDENTIAL_LOCATION = config.age.secrets.flasktrack.path;
-      FLASK_DATABASE_LOCATION = "/run/flasktrack/database.json";
+      FLASKTRACK_SECRET_FILE = "%d/secret";
+      FLASKTRACK_LISTEN = "127.0.0.1:${toString port}";
+      DATABASE_URL = "host=/run/postgresql port=${toString config.services.postgresql.settings.port} dbname=flasktrack user=flasktrack";
+      FLASKTRACK_IMPORT = "/run/flasktrack/database.json";
     };
     serviceConfig = {
-      WorkingDirectory = "${flasktrack}/lib/python${pkgs.lib.versions.majorMinor appEnv.python.version}/site-packages";
-      RuntimeDirectory = "${flasktrack}/lib/python${pkgs.lib.versions.majorMinor appEnv.python.version}/site-packages";
-      ExecStart = "${appEnv}/bin/waitress-serve --port=8042 flasktrack:app";
-      StandardOutput = "journal";
+      ExecStart = lib.getExe flasktrack;
+      LoadCredential = "secret:${config.age.secrets.flasktrack.path}";
       User = "flasktrack";
+      Group = "flasktrack";
+      Restart = "on-failure";
+      RestartSec = 5;
+
+      UMask = "0077";
+      CapabilityBoundingSet = "";
+      LockPersonality = true;
+      MemoryDenyWriteExecute = true;
+      NoNewPrivileges = true;
+      PrivateDevices = true;
+      PrivateTmp = true;
+      PrivateUsers = true;
+      ProtectClock = true;
+      ProtectControlGroups = true;
+      ProtectHome = true;
+      ProtectHostname = true;
+      ProtectKernelLogs = true;
+      ProtectKernelModules = true;
+      ProtectKernelTunables = true;
+      ProtectProc = "invisible";
+      ProtectSystem = "strict";
+      RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" ];
+      RestrictNamespaces = true;
+      RestrictRealtime = true;
+      RestrictSUIDSGID = true;
+      SystemCallArchitectures = "native";
+      SystemCallFilter = [ "@system-service" "~@privileged @resources" ];
     };
   };
 
   users.users.flasktrack = {
     isSystemUser = true;
-    home = "/run/flasktrack";
-    homeMode = "700";
-    createHome = true;
     group = "flasktrack";
   };
-
-  users.groups.flasktrack = {};
+  users.groups.flasktrack = { };
 
   services.nginx.virtualHosts."flasktrack.beepboop.systems" = {
     forceSSL = true;
     enableACME = true;
-    locations."/" = {
-      extraConfig = ''
-        proxy_pass http://localhost:8042;
-      '';
-    };
+    extraConfig = "access_log off;"; # the address is the password
+    locations."/".proxyPass = "http://127.0.0.1:${toString port}";
   };
 }

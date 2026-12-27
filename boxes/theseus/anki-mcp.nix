@@ -1,12 +1,7 @@
-# Anki by voice from the Claude app (managed/anki-mcp): a claude.ai custom connector at
-# https://anki-mcp.beepboop.systems/mcp that quizzes you on due cards and records your grades. It is a sync client of the
-# anki-sync-server on this machine (anki.nix), with its own copy of the collection in /var/lib/anki-mcp.
-#
-# Before the first rebuild, replace the placeholder with a new secret (the service won't start on the placeholder):
-#   openssl rand -hex 24                 put it in your password manager; you type it once when connecting Claude
+# to generate secret:
+#   openssl rand -hex 24
 #   cd secrets && RULES=agenix-rules.nix agenix -e anki-mcp-auth.age
-# The sync key is the desktop's (anki-sync-key.age). If the server rejects it, the password logs in instead.
-# To test: sudo systemctl stop anki-mcp; sudo anki-mcp-ctl check; sudo systemctl start anki-mcp
+
 { config, inputs, ... }:
 let
   domain = "anki-mcp.beepboop.systems";
@@ -14,7 +9,6 @@ let
 in {
   imports = [ inputs.anki-mcp.nixosModules.default ];
 
-  # anki-sync-password is declared in anki.nix; systemd hands all three to the service as credentials
   age.secrets.anki-sync-key.file = ../../secrets/anki-sync-key.age;
   age.secrets.anki-mcp-auth.file = ../../secrets/anki-mcp-auth.age;
 

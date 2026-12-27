@@ -50,13 +50,13 @@ in {
   # initial gitea admin password (theseus)
   "gitea-admin-password.age".publicKeys = all;
 
-  # fusion on theseus (boxes/theseus/fusion.nix): the gitea oauth2 app's client
-  # id and secret, and a gitea token for the bot account `managed`
-  "fusion-gitea-client-id.age".publicKeys = all;
-  "fusion-gitea-client-secret.age".publicKeys = all;
-  "fusion-gitea-bot-token.age".publicKeys = all;
-  # Fusion's Vaultwarden bootstrap (TOML: client_id, client_secret, password of Fusion's own vault account)
-  "fusion-vaultwarden.age".publicKeys = all;
+  # MCP servers on theseus (boxes/theseus/mcp.nix): the tokens their clients send (random)
+  "sgy-mcp-token.age".publicKeys = all;
+  "sky-mcp-token.age".publicKeys = all;
+  "groupme-mcp-token.age".publicKeys = all;
+  # what they sign in with: TOML with username and password; a GroupMe access token
+  "school-credentials.age".publicKeys = all;
+  "groupme-access-token.age".publicKeys = all;
 
   # x11vnc password (vnc.nix)
   "vnc-passwd.age".publicKeys = vnc;
