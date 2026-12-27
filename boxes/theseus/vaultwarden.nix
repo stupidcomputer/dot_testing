@@ -27,14 +27,4 @@
       proxyPass = "http://127.0.0.1:8000";
     };
   };
-
-  # backup stuff
-  systemd.timers."vaultwarden-backup" = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnBootSec = "5m";
-      OnUnitActiveSec = "1d";
-      Unit = "vaultwarden-backup.service";
-    };
-  };
 }

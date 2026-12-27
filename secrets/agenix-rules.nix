@@ -60,4 +60,7 @@ in {
 
   # x11vnc password (vnc.nix)
   "vnc-passwd.age".publicKeys = vnc;
+
+  # app password for sending backups (theseus)
+  "fastmail-backup.age".publicKeys = all;
 }

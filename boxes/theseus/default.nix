@@ -7,6 +7,7 @@
 
     ./anki.nix
     ./anki-mcp.nix
+    ./backup.nix
     ./calendar-sync.nix
     ./flagman.nix
     ./flasktrack.nix
