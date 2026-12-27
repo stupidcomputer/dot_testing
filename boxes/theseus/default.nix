@@ -9,6 +9,7 @@
     ./anki-mcp.nix
     ./backup.nix
     ./calendar-sync.nix
+    ./deploy.nix
     ./flagman.nix
     ./flasktrack.nix
     ./gitea.nix
@@ -76,23 +77,14 @@
     stateVersion = "25.11"; # don't change this, lol
   };
 
-  system.userActivationScripts = {
-    copyEssentialConfiguration = {
-      # we don't want to bring in the entirety of home-manager for this, so just
-      # write some files as a hack
-      text = ''
-        ${pkgs.coreutils}/bin/cp /home/usr/dot_testing/config/bash/bashrc /home/usr/.bashrc
-        ${pkgs.coreutils}/bin/cp /home/usr/dot_testing/config/bash/profile /home/usr/.bash_profile
-        ${pkgs.coreutils}/bin/mkdir -p /home/usr/.config/nvim
-        ${pkgs.coreutils}/bin/cp /home/usr/dot_testing/config/nvim/init.min.lua /home/usr/.config/nvim/init.lua
-        ${pkgs.coreutils}/bin/cp /home/usr/dot_testing/config/bash/bashrc /root/.bashrc
-        ${pkgs.coreutils}/bin/cp /home/usr/dot_testing/config/bash/profile /root/.bash_profile
-        ${pkgs.coreutils}/bin/mkdir -p /root/.config/nvim
-        ${pkgs.coreutils}/bin/cp /home/usr/dot_testing/config/nvim/init.lua /root/.config/nvim/init.lua
-      '';
-      deps = [];
-    };
-  };
+  # no home-manager here
+  systemd.tmpfiles.rules = lib.concatMap ({ user, home }: [
+    "L+ ${home}/.bashrc - ${user} - - ${../../config/bash/bashrc}"
+    "L+ ${home}/.bash_profile - ${user} - - ${../../config/bash/profile}"
+  ]) [
+    { user = "usr"; home = "/home/usr"; }
+    { user = "root"; home = "/root"; }
+  ];
 
   boot.loader = {
     grub.enable = true;

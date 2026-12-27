@@ -1,8 +1,0 @@
-sudo env \
-  GIT_CONFIG_COUNT=3 \
-  GIT_CONFIG_KEY_0='url.file:///var/lib/gitea/repositories/.insteadOf' \
-  GIT_CONFIG_VALUE_0='https://git.beepboop.systems/' \
-  GIT_CONFIG_KEY_1='url.file:///var/lib/gitea/repositories/.insteadOf' \
-  GIT_CONFIG_VALUE_1='ssh://gitea@git.beepboop.systems:443/' \
-  GIT_CONFIG_KEY_2=safe.directory GIT_CONFIG_VALUE_2='*' \
-  nixos-rebuild --flake . switch --impure -I nixos-config=./ --no-write-lock-file
