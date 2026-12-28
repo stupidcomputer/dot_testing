@@ -27,10 +27,11 @@ in {
     wants = [ "network-online.target" ];
     requires = [ "postgresql.target" "backup-vaultwarden.service" ];
     startAt = "04:00";
-    path = [ config.services.postgresql.package pkgs.age pkgs.diffutils pkgs.gnutar pkgs.rclone pkgs.zstd ];
+    path = [ config.services.postgresql.package pkgs.age pkgs.diffutils pkgs.gawk pkgs.gnutar pkgs.rclone pkgs.zstd ];
     environment = {
       PGHOST = "/run/postgresql";
       RECIPIENTS = recipients;
+      MAX_FILE_BYTES = lib.mkDefault "200000000"; # fastmail takes 250 MB
       MAX_TOTAL_BYTES = lib.mkDefault "1000000000";
       VAULTWARDEN = vaultwardenCopy;
       RCLONE_CONFIG = "/dev/null";

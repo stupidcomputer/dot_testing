@@ -22,20 +22,29 @@ cp -r "$VAULTWARDEN" "$work/$name/vaultwarden"
 cp "$CREDENTIALS_DIRECTORY/headscale-noise.key" "$work/$name/"
 
 file=$name.tar.zst.age
-tar -C "$work" -c "$name" | zstd -q | age -R "$RECIPIENTS" -o "$work/$file"
+mkdir "$work/out"
+tar -C "$work" -c "$name" | zstd -q | age -R "$RECIPIENTS" | split -b "$MAX_FILE_BYTES" -d -a 3 --numeric-suffixes=1 - "$work/out/$file."
+cd "$work/out"
+count=$(ls | wc -l)
+if [ "$count" = 1 ]; then
+  mv "$file.001" "$file"
+else
+  for part in *; do mv "$part" "$part-of-$(printf %03d "$count")"; done
+fi
 
-rclone copyto "$work/$file" "$to/$file"
-rclone cat "$to/$file" | cmp - "$work/$file"
-echo "sent $file, $(stat -c %s "$work/$file") bytes, databases:" $databases
+for f in *; do
+  rclone copyto "$f" "$to/$f"
+  rclone cat "$to/$f" | cmp - "$f"
+done
+echo "sent $file, $(cat ./* | wc -c) bytes in $count file(s), databases:" $databases
 
-# only after a good one: delete the oldest until all fit, but never the newest
-rclone lsf --files-only --include 'theseus-*.tar.zst.age' --format sp --separator ' ' "$to" | sort -r -k 2 | {
-  total=0
-  while read -r size old; do
-    total=$((total + size))
-    if [ "$total" -gt "$MAX_TOTAL_BYTES" ] && [ "$old" != "$file" ]; then
-      rclone deletefile "$to/$old"
-      echo "deleted $old"
-    fi
-  done
-}
+rclone lsf --files-only --include "$file*" "$to" | while read -r old; do
+  if [ ! -e "$old" ]; then rclone deletefile "$to/$old"; fi
+done
+rclone lsf --files-only --include 'theseus-*.tar.zst.age*' --format sp --separator ' ' "$to" | sort -r -k 2 | awk -v max="$MAX_TOTAL_BYTES" '
+  { sub(/\.tar\.zst\.age.*/, "", $2); if (!($2 in size)) names[++n] = $2; size[$2] += $1 }
+  END { for (i = 1; i <= n; i++) { total += size[names[i]]; if (i > 1 && total > max) print names[i] } }
+' | while read -r old; do
+  rclone delete --include "$old.tar.zst.age*" "$to"
+  echo "deleted $old"
+done
