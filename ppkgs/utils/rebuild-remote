@@ -1,1 +1,0 @@
-cd ~/dots && nixos-rebuild switch --flake .#${1} --target-host ${1}.ts.beepboop.systems --use-remote-sudo --ask-sudo-password

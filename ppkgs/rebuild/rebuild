@@ -1,20 +1,53 @@
 #!/bin/sh
-
 if [ "$(whoami)" != "usr" ]; then
-    printf "run this utility as usr\n"
+    printf 'run this utility as `usr`\n'
     exit 1
 fi
 
-if [ -d "$HOME/dots" ]; then
-    cd ~/dots
-elif [ -d "$HOME/dot_testing" ]; then
-    cd ~/dot_testing
+case "$1" in
+    -*)
+        printf "usage: rebuild [target host] [build host]\n"
+        exit 1 ;;
+esac
+
+if [ -d "${HOME}/dots" ]; then
+    cd ~/dots || exit 1
+elif [ -d "${HOME}/dot_testing" ]; then
+    cd ~/dot_testing || exit 1
 fi
 
-machine=$(hostname)
+machine="$(hostname)"
 
-if [ "$machine" = "localhost" ]; then
+if [ "${machine}" = "localhost" ]; then
     machine="phone"
 fi
 
-sh boxes/$machine/custom_command $@
+target="${1:-$machine}"
+build="${2:-$machine}"
+
+if [ "${target}" = "${machine}" ] && [ "${build}" = "${machine}" ]; then
+    exec sh "boxes/${machine}/custom_command"
+fi 
+
+case "${target}" in
+    all)
+        "$0" copernicus
+        "$0" hammurabi
+        "$0" theseus
+        ;;
+    "${machine}")
+        set -- --sudo ;;
+    theseus)
+        # don't send the rebuild over the tailnet, since headscale runs here
+        set -- --target-host deploy@theseus --sudo --no-reexec ;;
+    kant)
+        set -- --target-host kant.ts.beepboop.systems --sudo --no-reexec ;;
+    *)
+        set -- --target-host "${target}.ts.beepboop.systems" --ask-sudo-password --no-reexec ;;
+esac
+
+if [ "${build}" != "${machine}" ]; then
+    set -- "$@" --build-host "${build}.ts.beepboop.systems"
+fi
+
+exec nixos-rebuild switch --flake ".#${target}" "$@"
