@@ -17,7 +17,6 @@
 , ffcast
 , svkbd
 , xkbset
-, rbw
 , xclip
 , x11vnc
 , xmessage
@@ -31,7 +30,7 @@ stdenv.mkDerivation rec {
   src = ./utils;
 
   nativeBuildInputs = [ makeWrapper ];
-  buildInputs = [ bash feh xrandr jq curl fzy sshuttle svkbd scrcpy rbw xclip ffcast xkbset xmessage imagemagick x11vnc ];
+  buildInputs = [ bash feh xrandr jq curl fzy sshuttle svkbd scrcpy xclip ffcast xkbset xmessage imagemagick x11vnc ];
 
   installPhase = ''
     mkdir -p $out/bin

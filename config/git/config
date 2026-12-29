@@ -3,7 +3,7 @@
 	name = stupidcomputer
 
 [credential "https://github.com"]
-	helper = !rbw-git-handler github-pat
+	helper = !pw git-credential --item github-pat
 
 [advice]
 	addIgnoredFile = false

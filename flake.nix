@@ -12,7 +12,7 @@
 
   inputs = {
     flagman = {
-      url = "git+ssh://git@github.com/stupidcomputer/flagman.git";
+      url = "git+ssh://git@github.com/stupidcomputer/flagman.git?ref=go-ux-next";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";

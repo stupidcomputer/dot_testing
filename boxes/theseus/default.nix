@@ -6,7 +6,6 @@
     ../../common/tailscale.nix
 
     ./anki.nix
-    ./anki-mcp.nix
     ./backup.nix
     ./calendar-sync.nix
     ./deploy.nix

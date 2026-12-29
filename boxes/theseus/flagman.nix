@@ -11,6 +11,7 @@
 
   services.flagman = {
     enable = true;
+    backend = "go";
     domain = "flagmanager.net";
     settingsFile = config.age.secrets.flagman.path;
     enablePostgres = true;

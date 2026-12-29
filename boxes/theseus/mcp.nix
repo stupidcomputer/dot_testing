@@ -6,7 +6,7 @@ let
   domain = "mcp.beepboop.systems";
   gatePort = 27710;
   servers = {
-    anki = { title = "Anki"; does = "review and grade your Anki cards"; port = port "anki-mcp"; token = "anki-mcp-auth"; };
+    anki = { title = "Anki"; does = "review and grade your Anki cards"; port = toString config.services.anki-server.mcp.localPort; token = "anki-mcp-auth"; };
     schoology = { title = "Schoology"; does = "read your courses, grades and messages"; port = port "sgy-mcp"; token = "sgy-mcp-token"; };
     skyward = { title = "Skyward"; does = "read your grades"; port = port "sky-mcp"; token = "sky-mcp-token"; };
     groupme = { title = "GroupMe"; does = "read your GroupMe messages, and send and like as you"; port = port "groupme-mcp"; token = "groupme-mcp-token"; };

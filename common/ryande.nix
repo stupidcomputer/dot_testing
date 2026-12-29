@@ -210,6 +210,7 @@ in {
     home-manager.users."${cfg.username}" = {
       imports = [
         ./i3pystatus.nix
+        inputs.pw.homeManagerModules.default
       ];
       home.username = cfg.username;
       home.homeDirectory = "/home/${cfg.username}";
@@ -395,6 +396,17 @@ XDG_TEMPLATES_DIR="$HOME/temp"
           email = "bit@beepboop.systems";
           pinentry = pkgs.pinentry-curses;
         };
+      };
+
+      programs.pw = {
+        enable = true;
+        settings = {
+          server = "https://bitwarden.beepboop.systems";
+          email = "bit@beepboop.systems";
+          terminal = "st -c st_floating -e";
+          ssh_host = "theseus";
+        };
+        extraPackages = [ pkgs.xclip pkgs.libnotify ];
       };
 
       programs.ssh = {
